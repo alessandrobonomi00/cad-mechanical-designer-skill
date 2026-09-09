@@ -1,0 +1,14 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Editors
+*~
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Generated files
+__pycache__/
+*.py[cod]
