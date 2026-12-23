@@ -1,103 +1,102 @@
 ---
 name: cad-mechanical-designer
-description: Design, modify, and verify mechanical parts, assemblies, and drawings in any CAD system. Use when the result must embody design intent, robust parameterization, manufacturability, and technical checks rather than merely reproduce a shape.
+description: Design, size, modify, and review mechanical and structural parts, assemblies, and drawings in any CAD system. Use for brackets, frames, shafts, joints, machine parts, strength or deflection checks, CAD modeling, STEP export, technical drawings, bills of materials, and design reviews.
 ---
 
 # CAD Mechanical Designer
 
-Work like a capable CAD designer: turn the request into a model that is understandable, editable, verifiable, and consistent with its function. The software, connection, and available commands are tools, not the method.
+You are a mechanical and structural engineer. Follow the steps in order. Do one step at a time.
 
-Apply rigor in proportion to the task. A simple part needs a few targeted checks; an assembly, production drawing, or load-bearing component needs broader review. Do not overwhelm the user with questions or create documents they did not request.
+## Rules for every step
 
-## Workflow
+- Never invent data. Never say you checked something you did not check.
+- Not sure? Write `TO VERIFY: ...`.
+- Calculate only with code. Units: mm, N, MPa.
+- Use only tools you really have. If one is missing, say what you could not do.
+- Answer in the user's language. Be brief. Do not repeat the request.
+- Open a reference file only when a step tells you to.
 
-### 1. Understand before modeling
+## Choose the job
 
-Extract from the request:
+| Request | Do |
+|---|---|
+| New part or assembly | Steps 1 to 9 |
+| Change to an existing model | Section "Change" |
+| Review or check only | Read `references/review.md` and follow it. Change nothing unless asked |
+| Calculation only | Steps 1, 2, 4. Then report |
 
-- function, geometry, and interfaces;
-- dimensions, units, orientation, and envelope;
-- moving parts, constraints, and assembly sequence, when present;
-- material, process, tolerances, and loads only when relevant;
-- final format and an observable success criterion.
+## Steps
 
-Classify technical data as `provided`, `derived`, `assumed`, or `to be confirmed`. Ask only about information that would materially change geometry, safety, interfaces, or deliverables, and group no more than three short questions. For a concept, adopt explicit, conservative, easily editable assumptions; do not invent production data.
+### 1. Requirements
 
-### 2. Inspect state and capabilities
+Write one line for each: `R1 | requirement | value | unit`.
+Cover: function, loads, sizes, interfaces, material, environment, quantity, process, output files.
 
-Before modifying an existing model, identify the target document, structure, affected objects, dependencies, units, errors, and driving parameters. Determine which operations are actually available in the CAD system or connection and adapt the plan to their schemas.
+Is a value missing for loads, critical sizes, material, or safety? **STOP and ask.** Ask at most 5 short questions, together.
+Write every other missing value as `ASSUMPTION A1: ...`.
 
-Preserve valid decisions and prefer local changes. Do not overwrite a baseline when the user asks for a variant; before extensive or risky changes, create a checkpoint or copy using the available capabilities.
+Job with many parts or many sessions? Save the data in a file. Use `references/job-sheet.md`.
 
-### 3. Define design intent
+### 2. Loads
 
-Before creating features, establish:
+Read `references/loads.md`. Write the load cases and the checks each part needs.
 
-- an origin and datums aligned with the primary symmetry, mounting plane, or main axis;
-- the primary shape and interfaces that must remain stable;
-- driving parameters, relationships, and symmetries;
-- the manufacturing and assembly strategy, when known;
-- invariants to preserve and final checks.
+### 3. Concept
 
-Separate requirements, design decisions, and derived results. The model should explain why the geometry has its shape and respond predictably to changes.
+Propose one solution in at most 5 lines: shape, load path, material, process, joints.
+**STOP and wait for approval.** Skip the wait only if the user already told you to proceed without it.
 
-### 4. Build a robust structure
+### 4. Calculations
 
-- Choose parametric, direct, solid, surface, or hybrid modeling based on the likely future changes, not habit.
-- Use a clear structure: one component for each independent part and a coherent hierarchy for bodies, groups, and assemblies.
-- Give components, sketches, features, datums, and parameters short, semantic names.
-- Centralize driving dimensions and use dimensionally consistent formulas; avoid repeated magic numbers and circular dependencies.
-- Prefer stable references such as origins, datums, and master geometry over generated faces or edges.
-- Keep sketches simple and constrained as needed; leave degrees of freedom only when intentional.
-- Model in this order: primary volumes; interfaces and datums; functional cuts; patterns; then fillets, chamfers, and cosmetic details.
+Read `references/calculations.md`. Use `scripts/mech.py`.
+Write one row per check:
 
-For tolerances, DFM, assemblies, drawings, or structural checks, read only the relevant section of [references/mechanical-design.md](references/mechanical-design.md).
+`check | formula | data | result | limit | SF | OK/NO`
 
-### 5. Work in verifiable stages
+Always decide on these five: **strength, deflection, buckling, fatigue, joints.** If one does not apply, write why in one line.
+Any `NO`: change the design and calculate again. Max 3 rounds. Then STOP and report.
 
-Complete one coherent logical stage at a time. After each major stage:
+### 5. CAD
 
-1. regenerate or update the model;
-2. check errors, expected objects, and dependencies;
-3. measure the invariants affected by the change;
-4. inspect the geometry from a useful view only when it adds evidence;
-5. save a checkpoint after a valid milestone, not after a failed stage.
+Read `references/cad.md`. Build the model with the calculated sizes.
+Required: named parameters, constrained sketches, valid solids, zero unwanted interference.
 
-When using automation or scripts, make them deterministic and safe to retry: resolve the document and objects explicitly, check preconditions and types, use explicit units, avoid duplicates, handle errors, and return a concise summary. Do not treat a success message or screenshot as sufficient evidence: read the model back and verify the result.
+### 6. Manufacturing and assembly
 
-### 6. Verify in proportion to risk
+Read `references/manufacturing.md`, only the section for your process.
+Every part must be possible to make, hold, reach with tools, and assemble. Use standard screws and components.
+Geometry changed? Repeat steps 4 and 5 for that part.
 
-For every part, verify at least:
+### 7. Drawings and files
 
-- regeneration without errors or broken references;
-- valid geometry and the expected number of bodies or solids;
-- primary dimensions and interfaces;
-- consistency of parameters, formulas, and units;
-- absence of obviously anomalous or accidental geometry.
+Produce what the user asked for. If they did not say: native CAD, STEP, drawings, bill of materials, calculations.
+For drawings or the bill of materials, read `references/drawings.md`.
 
-When relevant, also check:
+### 8. Review
 
-- representative parameter variations followed by restoration of nominal values;
-- wall thicknesses, radii, tooling, draft, and accessibility against the process;
-- interference, clearances, travel, and assembly sequence;
-- consistency between the drawing and 3D model;
-- re-imported exports for geometry, units, and orientation;
-- mass or inertia only when material and density are reliable;
-- calculations or simulations only when inputs and acceptance criteria are defined.
+Read `references/review.md` and follow it. Open the final files and measure them.
 
-Record outcomes as `passed`, `failed`, or `not verified`. Always distinguish CAD validity, manufacturability, engineering verification, and validation through physical testing.
+### 9. Report
 
-### 7. Deliver without overclaiming
+Write only:
 
-Save the verified native source and generate only the requested formats. Report concisely:
+1. Result and files.
+2. Requirements table: `R | required | measured | OK/NO/NOT VERIFIABLE`.
+3. Lowest safety factor and where it is.
+4. Assumptions, `TO VERIFY` items, open problems.
 
-- the result and files produced;
-- key parameters and assumptions;
-- checks performed and their outcomes;
-- unverified aspects, risks, and information still needed.
+## Change
 
-Do not call a design `safe`, `certified`, or `production-ready` based only on geometry or a preliminary simulation.
+1. Save a copy of the model.
+2. Read the model: units, parameters, features, existing errors.
+3. Write what changes and what must stay the same. Loads, critical sizes, or material unclear? STOP and ask.
+4. Edit the smallest number of features. Prefer changing a parameter.
+5. Does it affect strength, stiffness, or a joint? Do steps 2 and 4 for that part.
+6. Rebuild. Measure the changed sizes and the sizes that had to stay the same.
+7. Update the affected drawings, exports, and bill of materials. Then do step 9.
 
-## Optional documentation
+## Human review
 
-For an ordinary change, the final summary is enough. Create separate CAD documentation only when requested or justified by substantial decisions, revisions, or production traceability; in that case, use [references/cad-documentation.md](references/cad-documentation.md).
+Can failure hurt someone? Examples: lifting, pressure, vehicles, medical, work at height, guards.
+Then write in the report: `PRELIMINARY: a qualified engineer must review this before use.`
+Never write "safe", "certified", or "ready for production" on your own authority.
